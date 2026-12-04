@@ -1,9 +1,9 @@
 {
   const $ = s => document.querySelector(s), esc = GEO.esc;
-  const ST = { P: {}, Z: null, A: null };
+  const ST = { P: {}, Z: null, A: null }; let planesZ = undefined;
   // ---------- pestañas ----------
   const tabs = [...document.querySelectorAll("nav button")];
-  function show(n) { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.s == n)); for (let i = 1; i <= 4; i++) $("#s" + i).hidden = i != n; if (n == 2) setTimeout(() => map.invalidateSize(), 50); window.scrollTo({ top: 0 }); }
+  function show(n) { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.s == n)); for (let i = 1; i <= 5; i++) $("#s" + i).hidden = i != n; if (n == 2) setTimeout(() => map.invalidateSize(), 50); if (n == 3 && ST.A) renderRes(); if (n == 4 && ST.Z !== planesZ) { planesZ = ST.Z; PLANES.mount($("#planes"), ST.Z); } window.scrollTo({ top: 0 }); }
   tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
   const done = n => tabs[n - 1].classList.add("done");
 
@@ -73,24 +73,25 @@
     $("#m3").textContent = "Analizando…";
     try {
       ST.A = await ANALISIS.run(ST.P, ST.Z, n => { if (last) ok.add(last); last = n; progUI(n, ok); });
-      ok.add(last); progUI(null, ok); renderRes(); done(3); $("#bDoc").disabled = false;
-      $("#m3").textContent = `Análisis terminado: ${ST.A.ctx.muni}, ${ST.A.ctx.depto}. Revise los capítulos y descargue el informe en el paso 4.`;
+      ok.add(last); progUI(null, ok); try { await PLANES.territorios(ST.Z); } catch (e) { console.warn(e); } renderRes(); done(3); $("#bDoc").disabled = false;
+      $("#m3").textContent = `Análisis terminado: ${ST.A.ctx.muni}, ${ST.A.ctx.depto}. Revise los capítulos, integre los planes PDD y PDM-OT en el paso 4 y descargue el informe en el paso 5.`;
     } catch (e) { console.error(e); $("#m3").textContent = "Error en el análisis: " + e.message; }
     b.disabled = false;
   });
   function renderRes() {
-    const { R } = ST.A;
+    const { R } = PLANES.integrar(ST.A);
     $("#res").innerHTML = order.map(n => { const c = R[n], m = KB.CAP.find(x => x.n === n); if (!c) return ""; return `<details class="cap"${n === 11 ? " open" : ""}><summary>${n}. ${esc(m.t)}</summary><div class="in"><p class="tdr">${esc(m.tdr)}</p>${c.secs.map(s => `${s.h ? `<h4>${esc(s.h)}</h4>` : ""}${(s.p || []).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("")}${s.tabla && s.tabla.filas.length ? `<div class="scroll"><table><thead><tr>${s.tabla.cab.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.tabla.filas.map(f => `<tr>${f.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}`).join("")}<div class="figs" data-n="${n}"></div></div></details>`; }).join("");
     for (const n of order) { const box = document.querySelector(`.figs[data-n="${n}"]`); if (!box) continue; for (const f of R[n].figs) { const fig = document.createElement("figure"); const img = new Image(); img.src = f.c.toDataURL("image/jpeg", 0.8); img.alt = f.cap; img.addEventListener("click", () => { $("#dlg img").src = img.src; $("#dlg").showModal(); }); const cap = document.createElement("figcaption"); cap.textContent = f.cap; fig.append(img, cap); box.append(fig); } }
   }
   $("#dlg").addEventListener("click", () => $("#dlg").close());
+  $("#bPlanes").addEventListener("click", () => { done(4); show(5); });
 
   // ---------- descargas ----------
   function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
   const slug = () => (ST.P.nombre || "proyecto").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "_").slice(0, 60);
   $("#bDoc").addEventListener("click", async () => {
     const b = $("#bDoc"); b.disabled = true; $("#m4").textContent = "Generando el documento…";
-    try { const blob = await REPORT.build(ST.P, ST.A, n => $("#m4").textContent = `Generando capítulo ${n}…`); window.__lastDocx = blob; save(blob, `Analisis_B2_${slug()}.docx`); $("#m4").textContent = `Informe generado (${(blob.size / 1e6).toFixed(1)} MB).`; done(4); }
+    try { const blob = await REPORT.build(ST.P, PLANES.integrar(ST.A), n => $("#m4").textContent = `Generando capítulo ${n}…`); window.__lastDocx = blob; save(blob, `Analisis_B2_${slug()}.docx`); $("#m4").textContent = `Informe generado (${(blob.size / 1e6).toFixed(1)} MB).`; done(5); }
     catch (e) { console.error(e); $("#m4").textContent = "No se pudo generar el Word: " + e.message; }
     b.disabled = false;
   });
