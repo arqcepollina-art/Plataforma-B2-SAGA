@@ -3,9 +3,10 @@
   const ST = { P: {}, Z: null, A: null }; let planesZ = undefined;
   // ---------- pestañas ----------
   const tabs = [...document.querySelectorAll("nav button")];
-  function show(n) { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.s == n)); for (let i = 1; i <= 5; i++) $("#s" + i).hidden = i != n; if (n == 2) setTimeout(() => map.invalidateSize(), 50); if (n == 3 && ST.A) renderRes(); if (n == 4 && ST.Z !== planesZ) { planesZ = ST.Z; PLANES.mount($("#planes"), ST.Z); } window.scrollTo({ top: 0 }); }
+  function show(n) { tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.s == n)); for (let i = 1; i <= 6; i++) $("#s" + i).hidden = i != n; if (n == 2) setTimeout(() => map.invalidateSize(), 50); if (n == 3 && ST.A) renderRes(); if (n == 4 && ST.Z !== planesZ) { planesZ = ST.Z; PLANES.mount($("#planes"), ST.Z); } if (n == 6) GUIA.render($("#guia"), guiaP(), ST.Z); window.scrollTo({ top: 0 }); }
   tabs.forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
   const done = n => tabs[n - 1].classList.add("done");
+  const guiaP = () => ({ ...readForm(), ...ST.P, criterio_aid: $("#caid").value.trim() || ST.P.criterio_aid || "" });
 
   // ---------- formulario ----------
   const form = $("#f");
@@ -64,8 +65,8 @@
   $("#bGo").addEventListener("click", () => { done(2); show(3); });
 
   // ---------- análisis ----------
-  const order = [11, 59, 60, 62, 63, 64, 65, 66, 71, 75, 76, 77];
-  function progUI(cur, ok) { $("#prog").innerHTML = order.map(n => { const c = KB.CAP.find(x => x.n === n); return `<div class="${ok.has(n) ? "ok" : n === cur ? "run" : ""}">${n}. ${esc(c.t)}${ok.has(n) ? " ✓" : ""}</div>`; }).join(""); }
+  const order = KB.CAP.map(c => c.n); // orden del Portal MARN (TdR 8, 9, 11–15, 20, 24–27)
+  function progUI(cur, ok) { $("#prog").innerHTML = order.map(n => { const c = KB.CAP.find(x => x.n === n); return `<div class="${ok.has(n) ? "ok" : n === cur ? "run" : ""}">TdR ${c.nn}. ${esc(c.t)}${ok.has(n) ? " ✓" : ""}</div>`; }).join(""); }
   $("#bRun").addEventListener("click", async () => {
     if (!ST.Z) { $("#m3").textContent = "Primero cargue el polígono (paso 2)."; return; }
     ST.P = { ...readForm(), aid: ST.aid, aii: ST.aii, criterio_aid: $("#caid").value.trim(), criterio_aii: $("#caii").value.trim() };
@@ -80,7 +81,7 @@
   });
   function renderRes() {
     const { R } = PLANES.integrar(ST.A);
-    $("#res").innerHTML = order.map(n => { const c = R[n], m = KB.CAP.find(x => x.n === n); if (!c) return ""; return `<details class="cap"${n === 11 ? " open" : ""}><summary>${n}. ${esc(m.t)}</summary><div class="in"><p class="tdr">${esc(m.tdr)}</p>${c.secs.map(s => `${s.h ? `<h4>${esc(s.h)}</h4>` : ""}${(s.p || []).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("")}${s.tabla && s.tabla.filas.length ? `<div class="scroll"><table><thead><tr>${s.tabla.cab.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.tabla.filas.map(f => `<tr>${f.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}`).join("")}<div class="figs" data-n="${n}"></div></div></details>`; }).join("");
+    $("#res").innerHTML = order.map(n => { const c = R[n], m = KB.CAP.find(x => x.n === n); if (!c) return ""; return `<details class="cap"${n === order[0] ? " open" : ""}><summary>TdR ${m.nn}. ${esc(m.t)} <span class="note">(antes ${n})</span></summary><div class="in"><p class="tdr">${esc(m.tdr)}</p>${c.secs.map(s => `${s.h ? `<h4>${esc(s.h)}</h4>` : ""}${(s.p || []).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("")}${s.tabla && s.tabla.filas.length ? `<div class="scroll"><table><thead><tr>${s.tabla.cab.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${s.tabla.filas.map(f => `<tr>${f.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}`).join("")}<div class="figs" data-n="${n}"></div></div></details>`; }).join("");
     for (const n of order) { const box = document.querySelector(`.figs[data-n="${n}"]`); if (!box) continue; for (const f of R[n].figs) { const fig = document.createElement("figure"); const img = new Image(); img.src = f.c.toDataURL("image/jpeg", 0.8); img.alt = f.cap; img.addEventListener("click", () => { $("#dlg img").src = img.src; $("#dlg").showModal(); }); const cap = document.createElement("figcaption"); cap.textContent = f.cap; fig.append(img, cap); box.append(fig); } }
   }
   $("#dlg").addEventListener("click", () => $("#dlg").close());
@@ -91,7 +92,7 @@
   const slug = () => (ST.P.nombre || "proyecto").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w]+/g, "_").slice(0, 60);
   $("#bDoc").addEventListener("click", async () => {
     const b = $("#bDoc"); b.disabled = true; $("#m4").textContent = "Generando el documento…";
-    try { const blob = await REPORT.build(ST.P, PLANES.integrar(ST.A), n => $("#m4").textContent = `Generando capítulo ${n}…`); window.__lastDocx = blob; save(blob, `Analisis_B2_${slug()}.docx`); $("#m4").textContent = `Informe generado (${(blob.size / 1e6).toFixed(1)} MB).`; done(5); }
+    try { const blob = await REPORT.build(ST.P, PLANES.integrar(ST.A), n => $("#m4").textContent = `Generando ${TDR.lab(n)}…`, ST.Z); window.__lastDocx = blob; save(blob, `Analisis_B2_${slug()}.docx`); $("#m4").textContent = `Informe generado (${(blob.size / 1e6).toFixed(1)} MB).`; done(5); }
     catch (e) { console.error(e); $("#m4").textContent = "No se pudo generar el Word: " + e.message; }
     b.disabled = false;
   });

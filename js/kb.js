@@ -29,7 +29,7 @@ window.KB = (() => {
       catColor: { "Baja": "#e5f5e0", "Media": "#fee08b", "Alta": "#f46d43", "Muy alta": "#a50026" },
       cita: "Unidad de Datos e Información Estratégica (UIE). (2024). Mapa de amenazas de la República de Guatemala inducidas por el cambio climático [mapa digital]. URL-IARNA.",
       metodo: "Síntesis de cuatro amenazas (heladas, sequías, inundaciones y deslizamientos). Cada píxel lleva un código en el que cada dígito indica la presencia de una amenaza; la categoría sube con el número de amenazas concurrentes (una amenaza = alta, salvo heladas = media; dos o más = muy alta).",
-      aplica: "Se decodificó el código de cada celda del AP y sus áreas de influencia para identificar qué amenazas concurren; la categoría resultante orienta las medidas de adaptación del capítulo 66."
+      aplica: "Se decodificó el código de cada celda del AP y sus áreas de influencia para identificar qué amenazas concurren; la categoría resultante orienta las medidas de adaptación del TdR 15."
     },
     riesgo: {
       nombre: "Riesgo a amenazas climáticas (UIE/IARNA, 2019)", carpeta: "Mapas 66 / RIESGO_2.zip (riesgo_gtm.tif)",
@@ -44,21 +44,21 @@ window.KB = (() => {
       clases: { 1: ["Pluvial", "#08306b"], 2: ["Muy húmeda", "#2171b5"], 3: ["Húmeda", "#6baed6"], 4: ["Seca", "#fdae6b"], 5: ["Muy seca", "#d94801"] },
       cita: "UIE. (2020). Mapa de provincias de humedad de Guatemala, periodo 2001-2018 [mapa digital]. URL-IARNA.",
       metodo: "Clasificación de Holdridge de la relación entre evapotranspiración potencial y precipitación media anual del periodo 2001–2018 (100 m). Cada provincia indica cuánto excede o falta el agua respecto a la demanda atmosférica.",
-      aplica: "Se identificó la provincia de humedad del AP; se usa para caracterizar el clima (cap. 62) y para elegir especies de revegetación (cap. 63)."
+      aplica: "Se identificó la provincia de humedad del AP; se usa para caracterizar el clima (TdR 11) y para elegir especies de revegetación (TdR 12)."
     },
     pp: {
       nombre: "Precipitación media anual 2001–2018 (UIE, 2020)", carpeta: "Mapas 62 / Clima / pp_2001-18", continuo: "mm/año",
       rampa: ["#fff5d6", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#0c2c84"], rango: [600, 5000],
       cita: "UIE. (2020). Mapa de precipitación media anual de Guatemala, periodo 2001-2018 [mapa digital]. URL-IARNA.",
       metodo: "Superficie continua de 100 m interpolada a partir de registros de estaciones meteorológicas del periodo 2001–2018. Fuera del territorio nacional los valores son artefactos de la interpolación y no se usan.",
-      aplica: "Se obtuvo la precipitación media, mínima y máxima en el AP. Con ella se estima el volumen anual de escorrentía pluvial que generarán las superficies impermeables del proyecto (cap. 60)."
+      aplica: "Se obtuvo la precipitación media, mínima y máxima en el AP. Con ella se estima el volumen anual de escorrentía pluvial que generarán las superficies impermeables del proyecto (TdR 9)."
     },
     tmed: {
       nombre: "Temperatura media anual", carpeta: "Mapas 62 / Clima / Temperatura media 2020 (Tmedia.tif, ~1 km)", continuo: "°C",
       rampa: ["#313695", "#4575b4", "#74add1", "#fee090", "#fdae61", "#f46d43", "#a50026"], rango: [8, 28],
       cita: "Capa Tmedia.tif (temperatura media anual), carpeta «Temperatura media 2020» de MAPAS B2 SAGA; véase el metadato de la carpeta para la fuente primaria.",
       metodo: "Superficie continua (~1 km) de temperatura media anual del aire, derivada de la interpolación de registros de estaciones con corrección altitudinal.",
-      aplica: "Se obtuvo la temperatura media del AP para describir el clima (cap. 62)."
+      aplica: "Se obtuvo la temperatura media del AP para describir el clima (TdR 11)."
     },
     cap: {
       nombre: "Capacidad de uso de la tierra – metodología INAB (UIE/IARNA, 2016)", carpeta: "Mapas 62 / Suelo / Capuso_Iarna (cap_inab25v3k, 25 m)",
@@ -192,5 +192,8 @@ window.KB = (() => {
     { n: 77, t: "Área de influencia (AID y AII)", tdr: "Delimitar el área de influencia directa e indirecta explicando el criterio (alcance de los impactos), con sus áreas; identificar áreas protegidas y elementos sensibles dentro de ellas y la distancia a las más cercanas; adjuntar KML/KMZ.", grids: [], vec: ["sigap"], sheets: ["de_areas_protegidas_2023"] },
   ];
 
+  // Texto oficial y numeración del Portal MARN (js/tdr.js); n conserva la numeración anterior como clave interna
+  for (const c of CAP) { const d = TDR.L.find(x => x.ant === c.n); if (d) { c.nn = d.n; c.t = d.t; c.tdr = d.tdr; } }
+  CAP.sort((a, b) => a.nn - b.nn);
   return { GRIDS, INTUSO, VEC, SISMOS, PUEBLOS, GEO, ZV, ZV_COL, GEO_COL, SHEETS, CAP };
 })();
