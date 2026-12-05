@@ -1,6 +1,6 @@
 /* Planes de Desarrollo Departamental (PDD) y Municipal y Ordenamiento Territorial (PDM-OT):
    detecta los territorios del AP/AID/AII, genera búsquedas en línea dirigidas, lee el PDF del plan
-   en el navegador (pdf.js), extrae fragmentos relevantes para el B2 y los integra al capítulo 75 y al Word. */
+   en el navegador (pdf.js), extrae fragmentos relevantes para el B2 y los integra al TdR 24 y al Word. */
 window.PLANES = (() => {
   const esc = GEO.esc, LS = "b2saga_planes";
   const DEPTOS = { 1: "Guatemala", 2: "El Progreso", 3: "Sacatepéquez", 4: "Chimaltenango", 5: "Escuintla", 6: "Santa Rosa", 7: "Sololá", 8: "Totonicapán", 9: "Quetzaltenango", 10: "Suchitepéquez", 11: "Retalhuleu", 12: "San Marcos", 13: "Huehuetenango", 14: "Quiché", 15: "Baja Verapaz", 16: "Alta Verapaz", 17: "Petén", 18: "Izabal", 19: "Zacapa", 20: "Chiquimula", 21: "Jalapa", 22: "Jutiapa" };
@@ -105,7 +105,7 @@ window.PLANES = (() => {
   }
   const zonaTxt = z => z.includes("AP") ? "AP" + (z.length > 1 ? ", " + z.filter(x => x !== "AP").join(", ") : "") : z.join(", ");
   function render() {
-    ROOT.innerHTML = `<div class="msg">El proyecto y sus áreas de influencia abarcan ${TERR.filter(t => t.tipo === "PDD").length} departamento(s) y ${TERR.filter(t => t.tipo !== "PDD").length} municipio(s). Para cada uno: 1) busque el plan en línea, 2) registre el enlace y cargue el PDF, 3) marque los fragmentos que se integrarán al capítulo 75 y al informe Word, y 4) indique la compatibilidad del proyecto.</div>` +
+    ROOT.innerHTML = `<div class="msg">El proyecto y sus áreas de influencia abarcan ${TERR.filter(t => t.tipo === "PDD").length} departamento(s) y ${TERR.filter(t => t.tipo !== "PDD").length} municipio(s). Para cada uno: 1) busque el plan en línea, 2) registre el enlace y cargue el PDF, 3) marque los fragmentos que se integrarán al TdR 24 y al informe Word, y 4) indique la compatibilidad del proyecto.</div>` +
       TERR.map(t => card(t)).join("");
     ROOT.querySelectorAll("details[data-k]").forEach(bind);
   }
@@ -122,10 +122,10 @@ window.PLANES = (() => {
       </div>
       <div class="row" style="margin-top:10px">${s.url ? `<a class="btn sec" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir documento ↗</a>` : ""}<button class="btn sec" type="button" data-a="url">Leer desde el enlace</button><label class="btn sec" style="flex-direction:row;color:var(--co)">Cargar PDF descargado<input type="file" accept=".pdf" data-a="file" hidden></label><span class="note" data-m></span></div>
       <div data-ex></div>
-      <h4>3. Integración al análisis (capítulos 62, 63, 64, 66 y 75)</h4><div class="grid">
+      <h4>3. Integración al análisis (TdR 11, 12, 13, 15 y 24)</h4><div class="grid">
         <label>Compatibilidad del proyecto con el plan<select data-f="compat">${COMPAT.map(c => `<option${c === (s.compat || "Por verificar") ? " selected" : ""}>${c}</option>`).join("")}</select></label>
         <label class="wide">${t.tipo === "PDD" ? "Ejes, lineamientos o prioridades del PDD aplicables al proyecto" : "Categoría o directriz de ordenamiento territorial del sitio (según el PDM-OT)"}<textarea data-f="directriz">${esc(s.directriz || "")}</textarea></label>
-        <label class="wide">Información general del ${t.tipo === "PDD" ? "departamento" : "municipio"} (se integra al capítulo 64)<textarea data-f="general" placeholder="Resumen propio: población, extensión, altitud, idiomas, actividades económicas, servicios… según el plan.">${esc(s.general || "")}</textarea></label>
+        <label class="wide">Información general del ${t.tipo === "PDD" ? "departamento" : "municipio"} (se integra al TdR 13)<textarea data-f="general" placeholder="Resumen propio: población, extensión, altitud, idiomas, actividades económicas, servicios… según el plan.">${esc(s.general || "")}</textarea></label>
         <label class="wide">Análisis de congruencia (redacción del consultor)<textarea data-f="notas" placeholder="Explique por qué el proyecto es o no compatible con el plan y qué condiciones o medidas se derivan.">${esc(s.notas || "")}</textarea></label>
       </div>
       ${sel ? `<p class="note">Fragmentos seleccionados para el informe: ${sel}. <button class="btn sec" type="button" data-a="clear" style="min-height:32px;padding:4px 10px">Quitar todos</button></p>` : ""}
@@ -150,7 +150,7 @@ window.PLANES = (() => {
   }
   function showEx(el, k, res) {
     const s = S[k], box = el.querySelector("[data-ex]"), on = new Set((s.extractos || []).map(x => (x.k || temaDe(x).k) + "|" + x.t));
-    box.innerHTML = Object.values(res).map(r => `<h4>${esc(r.t)} <span class="note">(${r.hits.length} · se integra al capítulo ${r.cap})</span></h4>${r.hits.length ? r.hits.map(h => `<label style="flex-direction:row;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;margin:0 0 8px"><input type="checkbox" style="width:auto;min-height:0;margin-top:4px" data-p="${h.p}" data-tk="${r.k}" data-tema="${esc(r.t)}"${on.has(r.k + "|" + h.t) ? " checked" : ""}><span><b>p. ${h.p}.</b> ${esc(h.t)}</span></label>`).join("") : `<p class="note">Sin coincidencias.</p>`}`).join("");
+    box.innerHTML = Object.values(res).map(r => `<h4>${esc(r.t)} <span class="note">(${r.hits.length} · se integra al ${TDR.lab(r.cap)})</span></h4>${r.hits.length ? r.hits.map(h => `<label style="flex-direction:row;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;margin:0 0 8px"><input type="checkbox" style="width:auto;min-height:0;margin-top:4px" data-p="${h.p}" data-tk="${r.k}" data-tema="${esc(r.t)}"${on.has(r.k + "|" + h.t) ? " checked" : ""}><span><b>p. ${h.p}.</b> ${esc(h.t)}</span></label>`).join("") : `<p class="note">Sin coincidencias.</p>`}`).join("");
     box.querySelectorAll("input[type=checkbox]").forEach(c => c.addEventListener("change", () => {
       const txt = c.nextElementSibling.textContent.replace(/^p\. \d+\.\s*/, "");
       s.extractos = (s.extractos || []).filter(x => !(x.t === txt && (x.k || temaDe(x).k) === c.dataset.tk));

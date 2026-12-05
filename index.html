@@ -78,7 +78,7 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
 <body>
 <header class="strip">
   <h1>Plataforma B2 SAGA — análisis cartográfico ambiental</h1>
-  <p>Ingrese los datos del proyecto, cargue el polígono, revise los planes de desarrollo (PDD y PDM-OT) del lugar y obtenga el análisis de los capítulos 11, 59, 60, 62–66, 71 y 75–77 de los TdR B2 del MARN, con los mapas de la carpeta MAPAS B2 SAGA y su metodología, listo para descargar en Word.</p>
+  <p>Ingrese los datos del proyecto, cargue el polígono, revise los planes de desarrollo (PDD y PDM-OT) del lugar y obtenga el análisis cartográfico de los TdR 8, 9, 11 a 15, 20 y 24 a 27 del Diagnóstico Ambiental B2 (Portal MARN, 27 TdR), con los mapas de la carpeta MAPAS B2 SAGA y su metodología, listo para descargar en Word. La guía de TdR (paso 6) indica, para los 27 TdR, qué debe entregar el proponente, las fuentes en línea y la carpeta de mapas.</p>
 </header>
 <nav role="tablist">
   <button role="tab" data-s="1" aria-selected="true"><b>1</b>Datos del proyecto</button>
@@ -86,6 +86,7 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
   <button role="tab" data-s="3" aria-selected="false"><b>3</b>Análisis por capítulo</button>
   <button role="tab" data-s="4" aria-selected="false"><b>4</b>Planes PDD / PDM-OT</button>
   <button role="tab" data-s="5" aria-selected="false"><b>5</b>Informe Word</button>
+  <button role="tab" data-s="6" aria-selected="false"><b>6</b>Guía de TdR</button>
 </nav>
 <main>
 <section id="s1">
@@ -110,12 +111,12 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
   <label>Empleados en operación<input name="empleados_op" type="number" min="0"></label>
   <label>Horario de trabajo<input name="horario" placeholder="L–V 7:00–17:00"></label>
 </div></fieldset>
-<fieldset><legend>Terreno (capítulo 11)</legend><div class="grid">
+<fieldset><legend>Terreno (TdR 27)</legend><div class="grid">
   <label>Pendiente máxima del terreno (%)<input name="pend_max" type="number" step="any" min="0"></label>
   <label>Volumen de corte (m³)<input name="corte" type="number" step="any" min="0"></label>
   <label>Volumen de relleno (m³)<input name="relleno" type="number" step="any" min="0"></label>
 </div></fieldset>
-<fieldset><legend>Agua (capítulos 59, 60 y 62)</legend><div class="grid">
+<fieldset><legend>Agua (TdR 8, 9 y 11)</legend><div class="grid">
   <label>Fuente de agua<select name="agua_fuente"><option value="">—</option><option>red municipal</option><option>pozo propio</option><option>proveedor privado (cisterna)</option><option>captación de agua de lluvia</option></select></label>
   <label>Demanda de agua (m³/día)<input name="agua_demanda" type="number" step="any" min="0"></label>
   <label>Tipo de aguas residuales<select name="ar_tipo"><option value="ordinarias">Ordinarias</option><option value="especiales">Especiales</option><option value="ambas">Ordinarias y especiales</option></select></label>
@@ -126,7 +127,17 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
   <label>Longitud de la descarga (opcional)<input name="descarga_lon" type="number" step="any"></label>
   <label class="wide">Manejo de aguas pluviales<input name="pluvial" placeholder="canales y tragantes a pozos de absorción; excedente a drenaje municipal pluvial"></label>
 </div></fieldset>
-<fieldset><legend>Aire, ruido y entorno (capítulos 62 y 75)</legend><div class="grid">
+<fieldset><legend>Operación y gestión (TdR 2 a 7, 10, 18 y 19)</legend><div class="grid">
+  <label>Inicio de operaciones (año o fecha)<input name="fecha_inicio" placeholder="El DA B2 es correctivo: el proyecto ya opera"></label>
+  <label>Responsable ambiental interno<input name="responsable" placeholder="nombre y cargo"></label>
+  <label class="wide">Insumos, materias primas, maquinaria y equipo<textarea name="insumos" placeholder="por fase: insumos principales, cantidades, equipos y su potencia"></textarea></label>
+  <label>Recolector de residuos comunes y sitio de disposición<input name="recolector"></label>
+  <label>Residuos peligrosos y RAEE (tipos y cantidades)<input name="peligrosos" placeholder="aceites, filtros, envases, luminarias, baterías…"></label>
+  <label>Gestor autorizado de residuos peligrosos<input name="gestor"></label>
+  <label>Transformadores o equipo con aceite dieléctrico (PCB)<select name="transformador"><option value="">—</option><option>No hay</option><option>De la distribuidora eléctrica</option><option>Propio</option></select></label>
+  <label class="wide">Combustibles y energía (consumo mensual; almacenamiento de inflamables)<input name="combustibles"></label>
+</div></fieldset>
+<fieldset><legend>Aire, ruido y entorno (TdR 11 y 24)</legend><div class="grid">
   <label class="wide">Fuentes de emisiones<input name="emisiones"></label>
   <label class="wide">Fuentes de ruido y vibraciones<input name="ruido"></label>
   <label>Colindancia norte<input name="col_n"></label><label>Colindancia sur<input name="col_s"></label>
@@ -168,7 +179,7 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
 
 <section id="s4" hidden>
   <fieldset><legend>Planes de Desarrollo Departamental (PDD) y Municipal con Ordenamiento Territorial (PDM-OT)</legend>
-  <p>La plataforma identifica los departamentos y municipios que abarcan el AP, el AID y el AII, prepara búsquedas en línea de sus planes vigentes, lee el PDF del plan y extrae los fragmentos sobre ordenamiento territorial, agua, residuos, riesgo, recursos naturales y prioridades de desarrollo. Lo que usted seleccione y redacte aquí se integra al análisis y al informe Word: la compatibilidad y el ordenamiento territorial en el capítulo 75; la información general, socioeconómica y de servicios del departamento y del municipio en el capítulo 64; el clima, los suelos y el agua en el capítulo 62; los recursos naturales en el capítulo 63, y la gestión de riesgo en el capítulo 66.</p>
+  <p>La plataforma identifica los departamentos y municipios que abarcan el AP, el AID y el AII, prepara búsquedas en línea de sus planes vigentes, lee el PDF del plan y extrae los fragmentos sobre ordenamiento territorial, agua, residuos, riesgo, recursos naturales y prioridades de desarrollo. Lo que usted seleccione y redacte aquí se integra al análisis y al informe Word: la compatibilidad y el ordenamiento territorial en el TdR 24; la información general, socioeconómica y de servicios del departamento y del municipio en el TdR 13; el clima, los suelos y el agua en el TdR 11; los recursos naturales en el TdR 12, y la gestión de riesgo en el TdR 15.</p>
   <p class="note">Los enlaces, fragmentos y notas se guardan en este navegador por municipio, de modo que se reutilizan en otros proyectos del mismo lugar.</p>
   </fieldset>
   <div id="planes"></div>
@@ -177,14 +188,21 @@ dialog{border:0;padding:0;max-width:96vw;background:#000}dialog img{max-width:96
 
 <section id="s5" hidden>
   <fieldset><legend>Descargas</legend>
-  <p>El informe Word incluye, por capítulo: el requerimiento de los TdR, el análisis, los cuadros, los mapas con el AP, AID y AII superpuestos, la metodología de cada mapa aplicada al proyecto, la congruencia con los planes PDD y PDM-OT (capítulo 75) y las fuentes.</p>
+  <p>El informe Word incluye, por capítulo: el requerimiento de los TdR, el análisis, los cuadros, los mapas con el AP, AID y AII superpuestos, la metodología de cada mapa aplicada al proyecto, la congruencia con los planes PDD y PDM-OT (TdR 24) y las fuentes.</p>
   <div class="row"><button class="btn" id="bDoc" type="button" disabled>Descargar informe Word (.docx)</button><button class="btn sec" id="bKml" type="button" disabled>Descargar KML (AP, AID, AII)</button></div>
   <p id="m4" class="note"></p>
   </fieldset>
 </section>
+<section id="s6" hidden>
+  <fieldset><legend>Los 27 TdR del Diagnóstico Ambiental B2 (Portal MARN)</legend>
+  <p>Para cada TdR: el requerimiento oficial, si la plataforma lo desarrolla, la información que debe entregar el proponente (con su estado según los datos del paso 1), las fuentes en línea y la carpeta de la colección <b>FUENTES TDR B2 SAGA</b> donde están sus mapas y accesos directos. Esta matriz también se agrega como anexo al informe Word.</p>
+  <p class="note">Estado: «Entregado» o «Pendiente» se calcula con el formulario; «Verificar en documentos» corresponde a datos que se revisan en los documentos del expediente.</p>
+  </fieldset>
+  <div id="guia"></div>
+</section>
 </main>
 <dialog id="dlg"><img alt=""></dialog>
 <script src="lib/leaflet.js"></script><script src="lib/proj4.js"></script><script src="lib/turf.min.js"></script><script src="lib/jszip.min.js"></script><script src="lib/docx.js"></script><script src="lib/pdfjs/pdf.min.js"></script>
-<script src="js/kb.js"></script><script src="js/geo.js"></script><script src="js/render.js"></script><script src="js/analisis.js"></script><script src="js/planes.js"></script><script src="js/report.js"></script><script src="js/app.js"></script>
+<script src="js/tdr.js"></script><script src="js/kb.js"></script><script src="js/geo.js"></script><script src="js/render.js"></script><script src="js/analisis.js"></script><script src="js/planes.js"></script><script src="js/report.js"></script><script src="js/guia.js"></script><script src="js/app.js"></script>
 </body>
 </html>
